@@ -20,7 +20,10 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     packaging {
-        jniLibs { useLegacyPackaging = true }
+        jniLibs {
+            useLegacyPackaging = true
+            excludes += "lib/x86/**"
+        }
         resources { merges += setOf("META-INF/LICENSE.txt", "META-INF/NOTICE.txt") }
     }
 }

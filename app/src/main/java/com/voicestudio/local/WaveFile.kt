@@ -183,10 +183,25 @@ internal object WaveFile {
                 }
             }
             muxer?.stop()
+            if (flac) writeFlacSampleCount(destination, (source.length() - HEADER) / 2)
         } finally {
             try { encoder.release() } finally { muxer?.release() }
         }
         require(destination.length() > 16) { "الملف الناتج فارغ" }
+    }
+
+    private fun writeFlacSampleCount(file: File, samples: Long) {
+        require(samples in 1 until (1L shl 36))
+        RandomAccessFile(file, "rw").use { stream ->
+            check(stream.readInt() == 0x664c6143) { "ملف FLAC يفتقد ترويسة البث" }
+            val metadata = stream.readInt()
+            check(metadata and 0x7fffffff == 34) { "بيانات STREAMINFO في FLAC غير صالحة" }
+            // STREAMINFO packs the sample count into the lowest 36 bits of this field.
+            stream.seek(18)
+            val header = stream.readLong()
+            stream.seek(18)
+            stream.writeLong((header and (-1L shl 36)) or samples)
+        }
     }
 
     private fun readPcm(source: java.io.InputStream, buffer: ByteArray, limit: Int): Int {

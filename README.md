@@ -1,4 +1,4 @@
-# VoiceStudio AI 0.2.0
+# VoiceStudio AI 0.2.1
 
 استوديو Android للتعليق الصوتي المحلي. يدعم Android 10 فما فوق، وبناء الإصدار يستهدف ARM64.
 

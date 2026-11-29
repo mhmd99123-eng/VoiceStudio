@@ -109,9 +109,9 @@ jobs:
           notes='Android ARM64. Offline neural synthesis with Tiny Voca Saudi and legacy evaluation voices.'
           if gh release view apk-latest >/dev/null 2>&1; then
             gh release upload apk-latest "$asset" --clobber
-            gh release edit apk-latest --title 'VoiceStudio AI 0.2.0' --notes "$notes"
+            gh release edit apk-latest --title 'VoiceStudio AI 0.2.1' --notes "$notes"
           else
-            gh release create apk-latest "$asset" --title 'VoiceStudio AI 0.2.0' --notes "$notes" --target "$GITHUB_SHA"
+            gh release create apk-latest "$asset" --title 'VoiceStudio AI 0.2.1' --notes "$notes" --target "$GITHUB_SHA"
           fi
           curl -fLsS --retry 4 "https://github.com/$GH_REPO/releases/download/apk-latest/$asset" -o released.apk
           cmp "$asset" released.apk

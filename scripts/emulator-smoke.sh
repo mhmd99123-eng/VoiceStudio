@@ -9,4 +9,4 @@ adb shell cmd connectivity airplane-mode enable
 adb shell svc wifi disable
 adb shell input keyevent 82
 adb shell am instrument -w "$pkg.test/$pkg.StudioSmokeRunner" | tee emulator-smoke.log
-rg -q 'VOICE_STUDIO_SMOKE_PASS' emulator-smoke.log
+grep -Fqx 'VOICE_STUDIO_SMOKE_PASS' emulator-smoke.log

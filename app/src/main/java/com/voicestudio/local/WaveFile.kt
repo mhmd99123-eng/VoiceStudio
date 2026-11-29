@@ -103,6 +103,8 @@ internal object WaveFile {
                 destination.takeIf { flac }?.outputStream()?.buffered().use { output ->
                     var frames = 0L
                     var ended = false
+                    var flacHeader = false
+                    val flacMagic = byteArrayOf(0x66, 0x4c, 0x61, 0x43)
                     val info = MediaCodec.BufferInfo()
                     val pcm = ByteArray(8192)
                     var lastProgress = android.os.SystemClock.elapsedRealtime()
@@ -125,16 +127,49 @@ internal object WaveFile {
                             }
                         }
                         val index = encoder.dequeueOutputBuffer(info, 10_000)
-                        if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED && muxer != null) {
-                            track = muxer.addTrack(encoder.outputFormat)
-                            muxer.start()
+                        if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                            if (muxer != null) {
+                                track = muxer.addTrack(encoder.outputFormat)
+                                muxer.start()
+                            } else {
+                                encoder.outputFormat.getByteBuffer("csd-0")?.duplicate()?.let { data ->
+                                    val header = ByteArray(data.remaining()).also { data.get(it) }
+                                    if (!flacHeader) {
+                                        if (header.size == 34) {
+                                            output?.write(flacMagic)
+                                            output?.write(byteArrayOf(0x80.toByte(), 0, 0, 34))
+                                            output?.write(header)
+                                            flacHeader = true
+                                        } else if (header.size >= 42 && header.copyOfRange(0, 4).contentEquals(flacMagic)) {
+                                            output?.write(header)
+                                            flacHeader = true
+                                        }
+                                    }
+                                }
+                            }
                         } else if (index >= 0) {
                             val buffer = requireNotNull(encoder.getOutputBuffer(index))
                             buffer.position(info.offset)
                             buffer.limit(info.offset + info.size)
                             if (info.size > 0) {
-                                if (flac) output?.write(ByteArray(info.size).also { buffer.get(it) })
-                                else if (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0) {
+                                if (flac) {
+                                    val bytes = ByteArray(info.size).also { buffer.get(it) }
+                                    val fullHeader = bytes.size >= 42 && bytes.copyOfRange(0, 4).contentEquals(flacMagic)
+                                    val config = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0
+                                    if (!flacHeader && (config || fullHeader)) {
+                                        if (!fullHeader && bytes.size == 34) {
+                                            output?.write(flacMagic)
+                                            output?.write(byteArrayOf(0x80.toByte(), 0, 0, 34))
+                                        } else {
+                                            check(fullHeader) { "رأس FLAC غير مدعوم من مرمّز الجهاز" }
+                                        }
+                                        output?.write(bytes)
+                                        flacHeader = true
+                                    } else if (!config && !fullHeader) {
+                                        check(flacHeader) { "مرمّز الجهاز لم ينتج رأس FLAC" }
+                                        output?.write(bytes)
+                                    }
+                                } else if (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0) {
                                     check(track >= 0) { "المرمّز لم يفتح مسار الصوت" }
                                     muxer?.writeSampleData(track, buffer, info)
                                 }

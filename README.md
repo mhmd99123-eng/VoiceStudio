@@ -26,6 +26,7 @@
 | [Chatterbox Multilingual](https://github.com/resemble-ai/chatterbox) | MIT، العربية مدعومة، ولا يحدد الناشر صوتًا نجديًا. المسار يشمل التوليد وفك ترميز الصوت وترميز العينة المرجعية. | مرشح لاستنساخ الصوت المحلي بعد إثبات تشغيل السلسلة كاملة وقياسها. |
 | [Kokoro 82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0، العربية خارج أصوات الإصدار الأصلي. | خارج كتالوج السعودي، مع مراجعة Nabra بوصفه نموذجًا مستقلًا. |
 | [Replica Harf SA](https://huggingface.co/tokenaii/Replica-Harf-SA) | أحدث، متخصص بالسعودي، ترخيص مخصص غير تجاري. اختبارات الناشر على GPU مكتبي. | خارج كتالوج الاستخدام التجاري. |
+| [Voho Saudi Speak 0.6B](https://huggingface.co/VohoAI/voho-saudi-speak-0.6b-ONNX) و[OmniVoice Najdi](https://huggingface.co/mobarmg/OmniVoice-Najdi) | Voho بترخيص CC BY-NC-SA 4.0، وOmniVoice Najdi بترخيص CC BY-NC 4.0. | خارج كتالوج الاستخدام التجاري. يدعم Voho نصًا ورموزًا صوتية ويلزم تشغيل باقي مسار الصوت. |
 | Miro وDii | CC BY-NC-ND 4.0، أصوات عربية JO/SA بحسب الناشر. | الإبقاء على مسار Sherpa-ONNX للتقييم الشخصي وعلى النماذج المثبتة من الإصدار السابق. |
 
 ## المحركات

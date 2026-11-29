@@ -1,13 +1,49 @@
-# VoiceStudio AI
-Android ARM64 offline neural voice studio. v0.1.0 experimental.
+# VoiceStudio AI 0.2.0
 
-## Build
-GitHub Actions builds an installable debug-signed APK and publishes it to apk-latest.
-On device, select a voice, download its model once, then generate and export WAV without Internet.
-No accounts, analytics, cloud inference, or uploading text/audio.
+استوديو Android للتعليق الصوتي المحلي. يدعم Android 10 فما فوق، وبناء الإصدار يستهدف ARM64.
 
-## Models
-Initial runtime: Sherpa-ONNX 1.12.20, Piper VITS Arabic SA-labelled voices Miro and Dii. These are evaluation voices, not independently verified native Najdi voices. Their original model licenses restrict commercial use; do not use output commercially without confirming rights. We download models from the upstream host rather than bundling them. See https://huggingface.co/Phoonnx/phoonnx_ar_miro_espeak and https://k2-fsa.github.io/sherpa/onnx/tts/all/Arabic/vits-piper-ar_JO-SA_miro-high.html.
-Quality target: native Saudi narration. Tiny Voca Saudi (Apache-2.0) and Nabra Saudi 82M need their specific phonetic frontends/export, not generic VITS loading; not integrated yet.
-## Privacy
-WAV files are saved in the app cache until exported through Android's document picker. Internet permission is used for model downloads only. Debug APK signing keys may differ between CI runners; use your own protected release key for seamless updates.
+## الاستخدام
+
+1. من **النماذج**، ثبّت Tiny Voca Saudi أو استورد ملف ONNX المطابق لبصمة الإصدار المنشور.
+2. من **الاستوديو**، اكتب التعليق أو استورد TXT أو SRT بترميز UTF-8. يقرأ التطبيق حوار SRT بالترتيب ويتجاهل توقيت العرض.
+3. اضبط السرعة والطبقة والوقفات. يحافظ القاموس على النص الأصلي ويطبّق النطق عند التوليد فقط. لكل مدخل استخدم `الكلمة = النطق العربي`.
+4. اختبر مقطعًا وحده أو أعد توليده داخل التسجيل. المقاطع المطابقة للإعدادات والنطق تُستعاد من ذاكرة التخزين المؤقت. تحفظ المسودة تلقائيًا، وتحفظ التسجيلات في السجل إلى أن تحذفها.
+5. صدّر WAV أو FLAC أو AAC داخل M4A أو MP3. يحتفظ WAV وFLAC وAAC بمعدل عينات المصدر عندما يتوفر الترميز بهذا المعدل. يستخدم MP3 أقرب معدل يدعمه المرمّز. خيار التطبيع يسوّي الذروة على مستوى المقطع ويحدّ التضخيم. لا يُطبّق معيار LUFS.
+
+يمكن للعملية الجارية أن تستمر عند تصغير التطبيق، وتظهر في إشعار Android حيث تسمح أذونات الجهاز. عند إيقاف التطبيق إجباريًا يبقى المشروع وأي تنزيل جزئي. أعد طلب التحميل ليستأنف عندما يدعم المصدر HTTP Range. التوليد الجاري يبدأ من جديد ويمكنه استعادة المقاطع المحفوظة. يستخدم المختبر نفس النص، ويحسب RTF بقسمة زمن التوليد على مدة التسجيل. قياس PSS يمثل ذاكرة العملية عند نقاط أخذ العينات، وزمن الاستجابة الأولية يمثل اكتمال أول مقطع شاملاً تحميل النموذج.
+
+## حالة النماذج في 29 نوفمبر 2026
+
+| النموذج | الأوزان واللهجة | قرار التشغيل |
+| --- | --- | --- |
+| [Tiny Voca Saudi](https://huggingface.co/Messam174/tiny-voca-arabic-TTS-saudi) | Apache-2.0، صوت رجل سعودي واحد، 21.4 MB و24 kHz. يذكر الناشر أن التسجيلات من سرد منشور على YouTube، ولا يوثّق إذن المتحدث للاستخدام التجاري. الواجهة الصوتية الأصلية مبنية على قواعد الفصحى. | نموذج سعودي تجريبي داخل التطبيق. ONNX Runtime CPU وlibtashkeel اختياري. القاف والجيم تستخدمان رموز النموذج الفعلية، ومفردات سعودية وتجاوزات قابلة للتعديل. النسخة المنشورة من الرسم لا تتضمن تنعيم منحنى الطبقة المذكور لمسار PyTorch. |
+| [Nabra Saudi 82M](https://huggingface.co/oddadmix/Nabra-Saudi-82M) و[7M](https://huggingface.co/oddadmix/Nabra-Saudi-7M) | Apache-2.0 بحسب الناشر، صوت نسائي سعودي. الأوزان الأصلية PyTorch وتستخدم قواعد وتمثيل نطق مختلفين عن Tiny Voca وKokoro القياسي. | مرشح جودة. يتطلب تصدير الرسم المطابق، وتحويل متجهات الصوت، ونقل واجهة النطق، ثم مقارنة الصوت على الهاتف. توجد صادرات Nabra عامة لا تحمل أوزان النسخة السعودية. |
+| [NAMAA Saudi TTS V2](https://huggingface.co/NAMAA-Space/NAMAA-Saudi-TTS-V2) | سعودي ونجدي. أوزان CC BY-NC-SA 4.0 ويستخدم F5-TTS ومرمّزًا صوتيًا منفصلًا. | خارج كتالوج صناعة المحتوى التجاري. نسخة PyTorch المنشورة غير مدمجة في Android. |
+| [Audar TTS V1 Flash](https://huggingface.co/audarai/Audar-TTS-V1-Flash) | عربية خليجية وتعبير. يسمح [ترخيص AudarAI](https://huggingface.co/audarai/Audar-TTS-V1-Flash/blob/main/LICENSE) باستخدام المخرجات تجاريًا ضمن شروطه. | مرشح للتعبير والاستنساخ. يلزم تشغيل المسار كاملًا، بما فيه فك الرموز الصوتية، وقياس ذاكرة الهاتف وزمنه. |
+| [SILMA TTS v1](https://huggingface.co/silma-ai/silma-tts) | Apache-2.0، 150M، فصحى وإنجليزية واستنساخ؛ [النجدي موصوف في المنتج التجاري](https://silma.ai/open-source-arabic-tts-models). | يتطلب نقل F5 والترميز المرجعي وvocoder إلى الهاتف. |
+| [F5-TTS](https://huggingface.co/SWivid/F5-TTS) | كود MIT وأوزان SWivid الأساسية CC BY-NC 4.0. يختلف ترخيص أي نموذج مستقل بحسب أوزانه وتدريبه. | الأوزان الأساسية خارج كتالوج الاستخدام التجاري. |
+| [Qwen3-TTS](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base) | Apache-2.0، العربية خارج قائمة اللغات العشر الرسمية لهذه الأوزان. | خارج كتالوج السعودي. |
+| [Chatterbox Multilingual](https://github.com/resemble-ai/chatterbox) | MIT، العربية مدعومة، ولا يحدد الناشر صوتًا نجديًا. المسار يشمل التوليد وفك ترميز الصوت وترميز العينة المرجعية. | مرشح لاستنساخ الصوت المحلي بعد إثبات تشغيل السلسلة كاملة وقياسها. |
+| [Kokoro 82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0، العربية خارج أصوات الإصدار الأصلي. | خارج كتالوج السعودي، مع مراجعة Nabra بوصفه نموذجًا مستقلًا. |
+| [Replica Harf SA](https://huggingface.co/tokenaii/Replica-Harf-SA) | أحدث، متخصص بالسعودي، ترخيص مخصص غير تجاري. اختبارات الناشر على GPU مكتبي. | خارج كتالوج الاستخدام التجاري. |
+| Miro وDii | CC BY-NC-ND 4.0، أصوات عربية JO/SA بحسب الناشر. | الإبقاء على مسار Sherpa-ONNX للتقييم الشخصي وعلى النماذج المثبتة من الإصدار السابق. |
+
+## المحركات
+
+- **ONNX Runtime CPU** يشغّل Tiny Voca مباشرة بتغذية رموز النطق والنبر والتحكم بالسرعة والطبقة. تُحمّل جلسة التشكيل عند أول استخدام، وتُعاد الاستفادة من المحرك حتى تبديل النموذج أو خمول الاستوديو. يُحفظ كل مقطع على حدة أثناء دمجه لتقييد الذاكرة. يستخدم ARM64 مسار المعالج المحسّن في مكتبات التشغيل.
+- **Sherpa-ONNX CPU** يشغّل أصوات Piper الموجودة. تقتصر خيارات الطبقة والتشكيل السياقي على النموذج الذي ينفذهما فعليًا.
+- **QNN** يتطلب إثبات دعم العمليات وتجنّب التقسيم إلى أجزاء صغيرة على CPU ثم قياس الأداء. **MNN وncnn وLiteRT** تحتاج تحويلًا واختبارًا لعمليات النموذج والمركّب الصوتي. **llama.cpp وGGUF** قد ينفذان المحوّل في بعض النماذج، مع حاجة المسار الكامل إلى مكوّنات الصوت المتوافقة. **JNI/NDK** مستخدمان عبر المكتبات الأصلية. تسريع **Vulkan** و**FP16/INT8/INT4** خارج الإصدار الحالي إلى أن تنجح مقارنة الجودة والوقت على جهاز ARM64.
+- استنساخ الصوت واختيار نبرة وثائقية أو مشاعر مخصصة خارج هذا الإصدار. يتطلبان نموذجًا يوفّر هذه القدرات على الهاتف.
+
+## بناء وتوقيع
+
+```sh
+bash scripts/fetch-runtime.sh
+gradle :app:testDebugUnitTest :app:assembleRelease
+```
+
+يتطلب JDK 17 وGradle 8.11.1 وAndroid SDK 35. يجلب سكربت التحضير المكتبات المجمّعة ونموذج التشكيل من مراجعات ثابتة ويفحص SHA-256. أضف `-PtestAbi=x86_64` لبناء خاص بالمحاكي.
+
+يوقّع GitHub Actions من أسرار `VOICE_KEYSTORE_B64` و`VOICE_KEYSTORE_PASSWORD` و`VOICE_KEY_ALIAS` و`VOICE_KEY_PASSWORD`. احتفظ بنسخة من مفتاح الإصدار خارج المستودع. ترفع العملية ملف APK الموقّع إلى `apk-latest` وتتحقق من تنزيل البايتات نفسها. عند غياب الأسرار، يحتفظ GitHub بالإصدار المنشور سابقًا ويقدم البناء غير الموقّع ضمن مخرجات Actions. الانتقال من الإصدار التجريبي القديم إلى أول إصدار موقّع بمفتاح مختلف يحتاج تثبيتًا جديدًا.
+
+تعمل المعالجة داخل التطبيق. الوصول إلى الشبكة في مسار جلب النماذج، وتظل ملفات المشاريع والمخرجات خاصة حتى تطلب التصدير أو المشاركة. [ONNX Runtime](https://github.com/microsoft/onnxruntime) و[libtashkeel](https://github.com/mush42/libtashkeel) بترخيص MIT. [Sherpa-ONNX](https://github.com/k2-fsa/sherpa-onnx) وApache Commons بترخيص Apache-2.0. يستخدم MP3 مكتبة [LAME 3.100](https://sourceforge.net/projects/lame/files/lame/3.100/) الديناميكية بترخيص LGPL و[JNA](https://github.com/java-native-access/jna) بخيار Apache-2.0. تم تكييف واجهة النطق من مواصفات Tiny Voca السعودية مع تشفير libtashkeel المحلي.

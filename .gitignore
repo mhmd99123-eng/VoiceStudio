@@ -4,3 +4,7 @@ local.properties
 app/libs/*.aar
 *.jks
 .idea/
+
+app/src/main/assets/tashkeel.onnx
+app/src/main/jniLibs/
+*.keystore
